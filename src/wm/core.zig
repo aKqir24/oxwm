@@ -68,7 +68,7 @@ pub fn manage(win: xlib.Window, window_attrs: *xlib.XWindowAttributes, wm: *Wind
     client.y = @max(client.y, monitor.win_y);
 
     _ = xlib.XSetWindowBorderWidth(wm.display.handle, win, @intCast(client.border_width));
-    _ = xlib.XSetWindowBorder(wm.display.handle, win, wm.config.border_unfocused);
+    _ = xlib.XSetWindowBorder(wm.display.handle, win, wm.config.border_unfocused | 0xFF000000);
     tiling.sendConfigure(client);
 
     updateWindowType(client, wm);
@@ -193,7 +193,7 @@ pub fn focus(target_client: ?*Client, wm: *WindowManager) void {
         client_mod.detachStack(client);
         client_mod.attachStack(client);
         grabbuttons(client, true, wm);
-        _ = xlib.XSetWindowBorder(wm.display.handle, client.window, wm.config.border_focused);
+        _ = xlib.XSetWindowBorder(wm.display.handle, client.window, wm.config.border_focused | 0xFF000000);
         if (!client.never_focus) {
             _ = xlib.XSetInputFocus(wm.display.handle, client.window, xlib.RevertToPointerRoot, xlib.CurrentTime);
             _ = xlib.XChangeProperty(wm.display.handle, wm.display.root, wm.atoms.net_active_window, xlib.XA_WINDOW, 32, xlib.PropModeReplace, @ptrCast(&client.window), 1);
@@ -219,7 +219,7 @@ pub fn focus(target_client: ?*Client, wm: *WindowManager) void {
 pub fn unfocusClient(client: ?*Client, reset_input_focus: bool, wm: *WindowManager) void {
     const unfocus_target = client orelse return;
     grabbuttons(unfocus_target, false, wm);
-    _ = xlib.XSetWindowBorder(wm.display.handle, unfocus_target.window, wm.config.border_unfocused);
+    _ = xlib.XSetWindowBorder(wm.display.handle, unfocus_target.window, wm.config.border_unfocused | 0xFF000000);
     if (reset_input_focus) {
         _ = xlib.XSetInputFocus(wm.display.handle, wm.display.root, xlib.RevertToPointerRoot, xlib.CurrentTime);
         _ = xlib.XDeleteProperty(wm.display.handle, wm.display.root, wm.atoms.net_active_window);

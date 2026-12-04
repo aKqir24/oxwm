@@ -304,10 +304,10 @@ pub const Bar = struct {
         for (self.blocks.items) |*block| {
             if (click_x >= block.x_start and click_x < block.x_end) {
                 return switch (button) {
-                    1 => block.click_left orelse block.click,
-                    3 => block.click_right orelse block.click,
-                    4 => block.click_up orelse block.click,
-                    5 => block.click_down orelse block.click,
+                    1 => block.mouse_left orelse block.click,
+                    3 => block.mouse_right orelse block.click,
+                    4 => block.mouse_up orelse block.click,
+                    5 => block.mouse_down orelse block.click,
                     else => block.click,
                 };
             }

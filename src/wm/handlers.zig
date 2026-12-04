@@ -233,7 +233,7 @@ fn handleConfigureNotify(event: *xlib.XConfigureEvent, wm: *WindowManager) void 
 }
 
 fn handleButtonPress(event: *xlib.XButtonEvent, wm: *WindowManager) void {
-    std.debug.print("button_press: window=0x{x} subwindow=0x{x}\n", .{ event.window, event.subwindow });
+    std.debug.print("button_press: window=0x{x} subwindow=0x{x} button={d}\n", .{ event.window, event.subwindow, event.button });
 
     if (wm.getSystray()) |tray| {
         if (tray.handleButtonPress(event)) return;

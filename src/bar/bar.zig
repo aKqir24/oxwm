@@ -299,10 +299,17 @@ pub const Bar = struct {
     }
 
     /// Returns the click action of the block the user clicked on, or null.
-    pub fn handleBlockClick(self: *Bar, click_x: i32) ?config_mod.ClickAction {
+    /// button: 1=left, 3=right, 4=scroll up, 5=scroll down
+    pub fn handleBlockClick(self: *Bar, click_x: i32, button: u32) ?config_mod.ClickAction {
         for (self.blocks.items) |*block| {
-            if (block.click != null and click_x >= block.x_start and click_x < block.x_end) {
-                return block.click;
+            if (click_x >= block.x_start and click_x < block.x_end) {
+                return switch (button) {
+                    1 => block.click_left orelse block.click,
+                    3 => block.click_right orelse block.click,
+                    4 => block.click_up orelse block.click,
+                    5 => block.click_down orelse block.click,
+                    else => block.click,
+                };
             }
         }
         return null;

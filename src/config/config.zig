@@ -185,6 +185,10 @@ pub const Block = struct {
     battery_name: ?[]const u8 = null,
     thermal_zone: ?[]const u8 = null,
     click: ?ClickAction = null,
+    click_left: ?ClickAction = null,
+    click_right: ?ClickAction = null,
+    click_up: ?ClickAction = null,
+    click_down: ?ClickAction = null,
 };
 
 pub const ColorScheme = struct {

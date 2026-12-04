@@ -1014,6 +1014,22 @@ fn parseBlockConfig(state: *c.lua_State, idx: c_int) ?Block {
     const click = parseClickAction(state, -1);
     c.lua_settop(state, -2);
 
+    _ = c.lua_getfield(state, idx, "click_left");
+    const click_left = parseClickAction(state, -1);
+    c.lua_settop(state, -2);
+
+    _ = c.lua_getfield(state, idx, "click_right");
+    const click_right = parseClickAction(state, -1);
+    c.lua_settop(state, -2);
+
+    _ = c.lua_getfield(state, idx, "click_up");
+    const click_up = parseClickAction(state, -1);
+    c.lua_settop(state, -2);
+
+    _ = c.lua_getfield(state, idx, "click_down");
+    const click_down = parseClickAction(state, -1);
+    c.lua_settop(state, -2);
+
     var block = Block{
         .block_type = .static,
         .format = format,
@@ -1021,6 +1037,10 @@ fn parseBlockConfig(state: *c.lua_State, idx: c_int) ?Block {
         .color = color,
         .underline = underline,
         .click = click,
+        .click_left = click_left,
+        .click_right = click_right,
+        .click_up = click_up,
+        .click_down = click_down,
     };
 
     if (std.mem.eql(u8, block_type_str, "Ram")) {

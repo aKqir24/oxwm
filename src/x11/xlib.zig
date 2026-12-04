@@ -25,6 +25,7 @@ pub const KeySym = c.KeySym;
 
 pub const XOpenDisplay = c.XOpenDisplay;
 pub const XCloseDisplay = c.XCloseDisplay;
+pub const XSetCloseDownMode = c.XSetCloseDownMode;
 pub const XConnectionNumber = c.XConnectionNumber;
 pub const XDefaultScreen = c.XDefaultScreen;
 pub const XRootWindow = c.XRootWindow;

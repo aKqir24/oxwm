@@ -233,7 +233,8 @@ pub const WindowManager = struct {
         self.selected_monitor = null;
 
         _ = xlib.XDestroyWindow(self.display.handle, self.wm_check_window);
-
+        _ = xlib.XSync(self.display.handle, xlib.True);
+        _ = xlib.XSetCloseDownMode(self.display.handle, 1);
         self.display.close();
         self.config.deinit();
     }

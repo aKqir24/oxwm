@@ -1224,6 +1224,18 @@ fn createBlockTable(state: *c.lua_State, block_type: [*:0]const u8, arg: ?[]cons
     _ = c.lua_getfield(state, 1, "click");
     c.lua_setfield(state, -2, "click");
 
+    _ = c.lua_getfield(state, 1, "mouse_left");
+    c.lua_setfield(state, -2, "mouse_left");
+
+    _ = c.lua_getfield(state, 1, "mouse_right");
+    c.lua_setfield(state, -2, "mouse_right");
+
+    _ = c.lua_getfield(state, 1, "mouse_up");
+    c.lua_setfield(state, -2, "mouse_up");
+
+    _ = c.lua_getfield(state, 1, "mouse_down");
+    c.lua_setfield(state, -2, "mouse_down");
+
     if (arg) |a| {
         var buf: [256]u8 = undefined;
         if (a.len < buf.len) {

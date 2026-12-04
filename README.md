@@ -137,26 +137,31 @@ oxwm.gaps.set_enabled(true)
 oxwm.gaps.set_inner(5, 5)  -- horizontal, vertical
 oxwm.gaps.set_outer(5, 5)
 
--- Set up keybindings
-oxwm.key.bind({ "Mod4" }, "Return", oxwm.spawn("st"))
-oxwm.key.bind({ "Mod4" }, "Q", oxwm.client.kill())
-oxwm.key.bind({ "Mod4", "Shift" }, "Q", oxwm.quit())
-
--- Add status bar blocks
+-- Configure block mouse click actions
 oxwm.bar.set_blocks({
+    oxwm.bar.block.ram({
+        format = "RAM: {used}/{total} GB",
+        interval = 5,
+        color = "#7aa2f7",
+        underline = true,
+        mouse_left = { .command = "alacritty", .mod_mask = 0, .button = 1, .action = .move_mouse },
+        mouse_right = { .command = "alacritty", .mod_mask = 0, .button = 3, .action = .resize_mouse },
+    }),
     oxwm.bar.block.datetime({
         format = "{}",
         date_format = "%H:%M",
         interval = 60,
         color = "#0db9d7",
         underline = true,
+        mouse_left = { .command = "xfce4-terminal", .mod_mask = 0, .button = 1, .action = .move_mouse },
+        mouse_right = { .command = "xfce4-terminal", .mod_mask = 0, .button = 3, .action = .resize_mouse },
     }),
-    oxwm.bar.block.ram({
-        format = "RAM: {used}/{total} GB",
-        interval = 5,
-        color = "#7aa2f7",
-        underline = true,
-    }),
+})
+
+-- Set up keybindings
+oxwm.key.bind({ "Mod4" }, "Return", oxwm.spawn("st"))
+oxwm.key.bind({ "Mod4" }, "Q", oxwm.client.kill())
+oxwm.key.bind({ "Mod4", "Shift" }, "Q", oxwm.quit())
 })
 ```
 
@@ -172,6 +177,7 @@ Edit `~/.config/oxwm/config.lua` to customize:
 - Layouts, layout symbols, and attach method
 - Window rules
 - Autostart commands
+- Block mouse click actions (mouse_left, mouse_right, mouse_up, mouse_down)
 
 After making changes, reload OXWM with `Mod+Shift+R`.
 
@@ -250,6 +256,7 @@ Default keybindings (fully customizable in `~/.config/oxwm/config.lua`):
   - Custom colors, update intervals, and underlines
   - Click-to-switch tags
   - Multi-monitor support (one bar per monitor)
+  - Mouse click actions (mouse_left, mouse_right, mouse_up, mouse_down) per block for floating/resizing windows
 - **Advanced Window Management**
   - Window focus cycling through stack
   - Fullscreen mode

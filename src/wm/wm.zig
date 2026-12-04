@@ -177,7 +177,7 @@ pub const WindowManager = struct {
             .chord = .{},
             .overlay = null,
             .scroll_animation = .{},
-            .animation_config = .{ .duration_ms = 150, .easing = .ease_out },
+            .animation_config = .{ .duration_ms = 100, .easing = .ease_out },
             .animation_monitor = null,
             .gesture = .{},
             .gestures = null,

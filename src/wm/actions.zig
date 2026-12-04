@@ -14,7 +14,6 @@ const Client = client_mod.Client;
 const Monitor = monitor_mod.Monitor;
 const WindowManager = wm_mod.WindowManager;
 
-const snap_distance: i32 = 32;
 
 // execvpeZ removed in zig 0.16 std lib rework (codeberg.org/ziglang/zig/issues/31694) with no replacement
 extern "c" fn execvp(file: [*:0]const u8, argv: [*:null]const ?[*:0]const u8) c_int;
@@ -571,21 +570,21 @@ pub fn sendmon(direction: i32, wm: *WindowManager) void {
     std.debug.print("sendmon: window=0x{x} to monitor {d}\n", .{ client.window, target.num });
 }
 
-pub fn snapX(client: *Client, new_x: i32, monitor: *Monitor) i32 {
+pub fn snapX(client: *Client, new_x: i32, monitor: *Monitor, distance: i32) i32 {
     const client_width = client.width + 2 * client.border_width;
-    if (@abs(monitor.win_x - new_x) < snap_distance) {
+    if (@abs(monitor.win_x - new_x) < distance) {
         return monitor.win_x;
-    } else if (@abs((monitor.win_x + monitor.win_w) - (new_x + client_width)) < snap_distance) {
+    } else if (@abs((monitor.win_x + monitor.win_w) - (new_x + client_width)) < distance) {
         return monitor.win_x + monitor.win_w - client_width;
     }
     return new_x;
 }
 
-pub fn snapY(client: *Client, new_y: i32, monitor: *Monitor) i32 {
+pub fn snapY(client: *Client, new_y: i32, monitor: *Monitor, distance: i32) i32 {
     const client_height = client.height + 2 * client.border_width;
-    if (@abs(monitor.win_y - new_y) < snap_distance) {
+    if (@abs(monitor.win_y - new_y) < distance) {
         return monitor.win_y;
-    } else if (@abs((monitor.win_y + monitor.win_h) - (new_y + client_height)) < snap_distance) {
+    } else if (@abs((monitor.win_y + monitor.win_h) - (new_y + client_height)) < distance) {
         return monitor.win_y + monitor.win_h - client_height;
     }
     return new_y;
@@ -654,8 +653,10 @@ pub fn movemouse(wm: *WindowManager) void {
                 var new_x = start_x + delta_x;
                 var new_y = start_y + delta_y;
                 if (client.monitor) |client_monitor| {
-                    new_x = snapX(client, new_x, client_monitor);
-                    new_y = snapY(client, new_y, client_monitor);
+                    if (wm.config.snap_enabled) {
+                        new_x = snapX(client, new_x, client_monitor, wm.config.snap_distance);
+                        new_y = snapY(client, new_y, client_monitor, wm.config.snap_distance);
+                    }
                 }
                 tiling.resize(client, new_x, new_y, client.width, client.height, true);
             },
@@ -757,10 +758,10 @@ pub fn resizemouse(wm: *WindowManager) void {
                     const client_bottom = client.y + new_height + 2 * client.border_width;
                     const mon_right = client_monitor.win_x + client_monitor.win_w;
                     const mon_bottom = client_monitor.win_y + client_monitor.win_h;
-                    if (@abs(mon_right - client_right) < snap_distance) {
+                    if (wm.config.snap_enabled and @abs(mon_right - client_right) < wm.config.snap_distance) {
                         new_width = @max(1, mon_right - client.x - 2 * client.border_width);
                     }
-                    if (@abs(mon_bottom - client_bottom) < snap_distance) {
+                    if (wm.config.snap_enabled and @abs(mon_bottom - client_bottom) < wm.config.snap_distance) {
                         new_height = @max(1, mon_bottom - client.y - 2 * client.border_width);
                     }
                 }

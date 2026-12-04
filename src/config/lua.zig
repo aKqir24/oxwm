@@ -373,6 +373,12 @@ fn registerMiscFunctions(state: *c.lua_State) void {
     c.lua_pushcfunction(state, luaTiledResizeMode);
     c.lua_setfield(state, -2, "tiled_resize_mode");
 
+    c.lua_pushcfunction(state, luaSetSnapEnabled);
+    c.lua_setfield(state, -2, "set_snap_enabled");
+
+    c.lua_pushcfunction(state, luaSetSnapDistance);
+    c.lua_setfield(state, -2, "set_snap_distance");
+
     c.lua_pushcfunction(state, luaQuit);
     c.lua_setfield(state, -2, "quit");
 
@@ -1316,6 +1322,21 @@ fn luaTiledResizeMode(state: ?*c.lua_State) callconv(.c) c_int {
     const cfg = config orelse return 0;
     const s = state orelse return 0;
     cfg.tiled_resize_mode = c.lua_toboolean(s, 1) != 0;
+    return 0;
+}
+
+fn luaSetSnapEnabled(state: ?*c.lua_State) callconv(.c) c_int {
+    const cfg = config orelse return 0;
+    const s = state orelse return 0;
+    cfg.snap_enabled = c.lua_toboolean(s, 1) != 0;
+    return 0;
+}
+
+fn luaSetSnapDistance(state: ?*c.lua_State) callconv(.c) c_int {
+    const cfg = config orelse return 0;
+    const s = state orelse return 0;
+    const value = c.lua_tointegerx(s, 1, null);
+    if (value >= 0) cfg.snap_distance = @intCast(value);
     return 0;
 }
 

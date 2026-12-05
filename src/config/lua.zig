@@ -1027,6 +1027,57 @@ fn parseBlockConfig(state: *c.lua_State, idx: c_int) ?Block {
             click = actions.items;
         }
         actions.deinit(std.heap.page_allocator);
+    } else if (c.lua_type(state, -1) == c.LUA_TSTRING) {
+        // click as a string: treat as left-click (button 1)
+        const cmd_str = dupeLuaString(state, -1);
+        if (cmd_str) |cmd| {
+            var actions = std.ArrayList(config_mod.BlockMouseAction).empty;
+            actions.append(std.heap.page_allocator, .{ .command = cmd, .button = 1 }) catch {};
+            click = actions.items;
+        }
+    }
+    c.lua_settop(state, -2);
+
+    // Also parse mouse_up (button 4 = scroll up) and mouse_down (button 5 = scroll down)
+    _ = c.lua_getfield(state, idx, "mouse_up");
+    if (c.lua_type(state, -1) == c.LUA_TSTRING) {
+        const cmd_str = dupeLuaString(state, -1);
+        if (cmd_str) |cmd| {
+            if (click == null) {
+                var actions = std.ArrayList(config_mod.BlockMouseAction).empty;
+                actions.append(std.heap.page_allocator, .{ .command = cmd, .button = 4 }) catch {};
+                click = actions.items;
+            } else {
+                // Append to existing click actions
+                // We need to reallocate to add the new action
+                var new_actions = std.ArrayList(config_mod.BlockMouseAction).empty;
+                for (click.?) |action| {
+                    new_actions.append(std.heap.page_allocator, action) catch {};
+                }
+                new_actions.append(std.heap.page_allocator, .{ .command = cmd, .button = 4 }) catch {};
+                click = new_actions.items;
+            }
+        }
+    }
+    c.lua_settop(state, -2);
+
+    _ = c.lua_getfield(state, idx, "mouse_down");
+    if (c.lua_type(state, -1) == c.LUA_TSTRING) {
+        const cmd_str = dupeLuaString(state, -1);
+        if (cmd_str) |cmd| {
+            if (click == null) {
+                var actions = std.ArrayList(config_mod.BlockMouseAction).empty;
+                actions.append(std.heap.page_allocator, .{ .command = cmd, .button = 5 }) catch {};
+                click = actions.items;
+            } else {
+                var new_actions = std.ArrayList(config_mod.BlockMouseAction).empty;
+                for (click.?) |action| {
+                    new_actions.append(std.heap.page_allocator, action) catch {};
+                }
+                new_actions.append(std.heap.page_allocator, .{ .command = cmd, .button = 5 }) catch {};
+                click = new_actions.items;
+            }
+        }
     }
     c.lua_settop(state, -2);
 

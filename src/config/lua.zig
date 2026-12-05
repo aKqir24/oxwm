@@ -1013,36 +1013,38 @@ fn parseBlockConfig(state: *c.lua_State, idx: c_int) ?Block {
     _ = c.lua_getfield(state, idx, "click");
     var click: ?[]const config_mod.BlockMouseAction = null;
     if (c.lua_type(state, -1) == c.LUA_TTABLE) {
-        const len = c.lua_rawlen(state, -1);
-        var actions = std.ArrayList(config_mod.BlockMouseAction).empty;
-        var i: usize = 1;
-        while (i <= len) : (i += 1) {
-            _ = c.lua_rawgeti(state, -1, @intCast(i));
+        // Check if it's an array (integer keys 1..n) or a single action object (has "command" field)
+        _ = c.lua_getfield(state, -1, "command");
+        const has_command = c.lua_type(state, -1) == c.LUA_TSTRING;
+        c.lua_settop(state, -2);
+
+        if (has_command) {
+            // Single action object: { button = 4, command = "..." }
             if (parseMouseAction(state, -1)) |action| {
-                actions.append(std.heap.page_allocator, action) catch {};
+                click = appendMouseAction(click, action.command, action.button);
             }
-            c.lua_settop(state, -2);
+        } else {
+            // Array of action objects: { { button = 1, command = "..." }, ... }
+            const len = c.lua_rawlen(state, -1);
+            const cfg = config orelse return null;
+            var actions = std.ArrayList(config_mod.BlockMouseAction).empty;
+            var i: usize = 1;
+            while (i <= len) : (i += 1) {
+                _ = c.lua_rawgeti(state, -1, @intCast(i));
+                if (parseMouseAction(state, -1)) |action| {
+                    actions.append(cfg.string_arena.allocator(), action) catch {};
+                }
+                c.lua_settop(state, -2);
+            }
+            if (actions.items.len > 0) {
+                click = actions.items;
+            }
+            // Do not deinit: the slice is kept alive for the config's lifetime
+            // (same persistence model as appendMouseAction / string_arena).
         }
-        if (actions.items.len > 0) {
-            click = actions.items;
-        }
-        actions.deinit(std.heap.page_allocator);
     } else if (c.lua_type(state, -1) == c.LUA_TSTRING) {
         const cmd = dupeLuaString(state, -1);
         click = appendMouseAction(click, cmd, 1);
-    }
-    c.lua_settop(state, -2);
-
-    // Parse mouse_up (button 4 = scroll up) and mouse_down (button 5 = scroll down)
-    _ = c.lua_getfield(state, idx, "mouse_up");
-    if (c.lua_type(state, -1) == c.LUA_TSTRING) {
-        click = appendMouseAction(click, dupeLuaString(state, -1), 4);
-    }
-    c.lua_settop(state, -2);
-
-    _ = c.lua_getfield(state, idx, "mouse_down");
-    if (c.lua_type(state, -1) == c.LUA_TSTRING) {
-        click = appendMouseAction(click, dupeLuaString(state, -1), 5);
     }
     c.lua_settop(state, -2);
 
@@ -1529,13 +1531,14 @@ fn parseClickAction(state: *c.lua_State, idx: c_int) ?config_mod.ClickAction {
 // Helper to append a mouse action to click slice
 fn appendMouseAction(click: ?[]const config_mod.BlockMouseAction, cmd: ?[]const u8, button: u32) ?[]const config_mod.BlockMouseAction {
     if (cmd == null) return click;
+    const cfg = config orelse return click;
     var actions = std.ArrayList(config_mod.BlockMouseAction).empty;
     if (click) |existing| {
         for (existing) |action| {
-            actions.append(std.heap.page_allocator, action) catch {};
+            actions.append(cfg.string_arena.allocator(), action) catch {};
         }
     }
-    actions.append(std.heap.page_allocator, .{ .command = cmd.?, .button = button }) catch {};
+    actions.append(cfg.string_arena.allocator(), .{ .command = cmd.?, .button = button }) catch {};
     return actions.items;
 }
 

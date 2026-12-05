@@ -303,13 +303,18 @@ pub const Bar = struct {
     pub fn handleBlockClick(self: *Bar, click_x: i32, button: u32) ?config_mod.ClickAction {
         for (self.blocks.items) |*block| {
             if (click_x >= block.x_start and click_x < block.x_end) {
-                return switch (button) {
-                    1 => block.mouse_left orelse block.click,
-                    3 => block.mouse_right orelse block.click,
-                    4 => block.mouse_up orelse block.click,
-                    5 => block.mouse_down orelse block.click,
-                    else => block.click,
-                };
+                if (block.click) |click_actions| {
+                    for (click_actions) |action| {
+                        if (action.button == button) {
+                            return .{
+                                .command = action.command,
+                                .floating = action.floating,
+                                .bypass_rules = action.bypass_rules,
+                            };
+                        }
+                    }
+                }
+                return null;
             }
         }
         return null;

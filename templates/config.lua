@@ -96,9 +96,9 @@ local blocks = {
         interval = 30,
         color = colors.green,
         underline = true,
-        -- click: run a command when the block is clicked
-        -- click = "alacritty -e btop",
-        -- click = { command = "bluetui", floating = true },
+        -- click: run a command when the block is clicked (array of per-button actions)
+        -- button: 1=left, 2=middle, 3=right, 4=scroll up, 5=scroll down
+        -- click = { { command = "alacritty -e btop", button = 1 }, { command = "bluetui", button = 3, floating = true } },
     }),
 };
 

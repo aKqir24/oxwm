@@ -865,9 +865,5 @@ pub fn configBlockToBarBlock(cfg: config_mod.Block) blocks_mod.Block {
         .systray => blocks_mod.Block.initStatic("", 0, false),
     };
     block.click = cfg.click;
-    block.mouse_left = cfg.mouse_left;
-    block.mouse_right = cfg.mouse_right;
-    block.mouse_up = cfg.mouse_up;
-    block.mouse_down = cfg.mouse_down;
     return block;
 }

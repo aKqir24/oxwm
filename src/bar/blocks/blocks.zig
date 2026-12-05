@@ -14,11 +14,7 @@ pub const Block = struct {
     cached_content: [256]u8,
     cached_len: usize,
     underline: bool,
-    click: ?config_mod.ClickAction = null,
-    mouse_left: ?config_mod.ClickAction = null,
-    mouse_right: ?config_mod.ClickAction = null,
-    mouse_up: ?config_mod.ClickAction = null,
-    mouse_down: ?config_mod.ClickAction = null,
+    click: ?[]const config_mod.BlockMouseAction = null,
     x_start: i32 = 0,
     x_end: i32 = 0,
 

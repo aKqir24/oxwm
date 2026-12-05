@@ -138,14 +138,18 @@ oxwm.gaps.set_inner(5, 5)  -- horizontal, vertical
 oxwm.gaps.set_outer(5, 5)
 
 -- Configure block mouse click actions
+-- click is an array of per-button actions; each entry needs a command and a button.
+-- button: 1=left, 2=middle, 3=right, 4=scroll up, 5=scroll down
 oxwm.bar.set_blocks({
     oxwm.bar.block.ram({
         format = "RAM: {used}/{total} GB",
         interval = 5,
         color = "#7aa2f7",
         underline = true,
-        mouse_left = { .command = "alacritty", .mod_mask = 0, .button = 1, .action = .move_mouse },
-        mouse_right = { .command = "alacritty", .mod_mask = 0, .button = 3, .action = .resize_mouse },
+        click = {
+            { command = "alacritty -e btop", button = 1 },
+            { command = "bluetui", button = 3, floating = true },
+        },
     }),
     oxwm.bar.block.datetime({
         format = "{}",
@@ -153,8 +157,9 @@ oxwm.bar.set_blocks({
         interval = 60,
         color = "#0db9d7",
         underline = true,
-        mouse_left = { .command = "xfce4-terminal", .mod_mask = 0, .button = 1, .action = .move_mouse },
-        mouse_right = { .command = "xfce4-terminal", .mod_mask = 0, .button = 3, .action = .resize_mouse },
+        click = {
+            { command = "xfce4-terminal", button = 1 },
+        },
     }),
 })
 
@@ -177,7 +182,7 @@ Edit `~/.config/oxwm/config.lua` to customize:
 - Layouts, layout symbols, and attach method
 - Window rules
 - Autostart commands
-- Block mouse click actions (mouse_left, mouse_right, mouse_up, mouse_down)
+- Block mouse click actions via `click` array (see Configuration Example)
 
 After making changes, reload OXWM with `Mod+Shift+R`.
 
@@ -256,7 +261,9 @@ Default keybindings (fully customizable in `~/.config/oxwm/config.lua`):
   - Custom colors, update intervals, and underlines
   - Click-to-switch tags
   - Multi-monitor support (one bar per monitor)
-  - Mouse click actions (mouse_left, mouse_right, mouse_up, mouse_down) per block for floating/resizing windows
+  - **Mouse click actions** per block via `click` — an array of per-button actions
+    - Each entry is a table: `command` (string, required) and `button` (1=left, 2=middle, 3=right, 4=scroll up, 5=scroll down, required), plus optional `floating` (bool) and `bypass_rules` (bool)
+    - Example: `click = { { command = "kitty", button = 1 }, { command = "bluetui", button = 3, floating = true } }`
 - **Advanced Window Management**
   - Window focus cycling through stack
   - Fullscreen mode

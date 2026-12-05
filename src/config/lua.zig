@@ -1011,23 +1011,23 @@ fn parseBlockConfig(state: *c.lua_State, idx: c_int) ?Block {
     c.lua_settop(state, -2);
 
     _ = c.lua_getfield(state, idx, "click");
-    const click = parseClickAction(state, -1);
-    c.lua_settop(state, -2);
-
-    _ = c.lua_getfield(state, idx, "mouse_left");
-    const mouse_left = parseClickAction(state, -1);
-    c.lua_settop(state, -2);
-
-    _ = c.lua_getfield(state, idx, "mouse_right");
-    const mouse_right = parseClickAction(state, -1);
-    c.lua_settop(state, -2);
-
-    _ = c.lua_getfield(state, idx, "mouse_up");
-    const mouse_up = parseClickAction(state, -1);
-    c.lua_settop(state, -2);
-
-    _ = c.lua_getfield(state, idx, "mouse_down");
-    const mouse_down = parseClickAction(state, -1);
+    var click: ?[]const config_mod.BlockMouseAction = null;
+    if (c.lua_type(state, -1) == c.LUA_TTABLE) {
+        const len = c.lua_rawlen(state, -1);
+        var actions = std.ArrayList(config_mod.BlockMouseAction).empty;
+        var i: usize = 1;
+        while (i <= len) : (i += 1) {
+            _ = c.lua_rawgeti(state, -1, @intCast(i));
+            if (parseMouseAction(state, -1)) |action| {
+                actions.append(std.heap.page_allocator, action) catch {};
+            }
+            c.lua_settop(state, -2);
+        }
+        if (actions.items.len > 0) {
+            click = actions.items;
+        }
+        actions.deinit(std.heap.page_allocator);
+    }
     c.lua_settop(state, -2);
 
     var block = Block{
@@ -1037,10 +1037,6 @@ fn parseBlockConfig(state: *c.lua_State, idx: c_int) ?Block {
         .color = color,
         .underline = underline,
         .click = click,
-        .mouse_left = mouse_left,
-        .mouse_right = mouse_right,
-        .mouse_up = mouse_up,
-        .mouse_down = mouse_down,
     };
 
     if (std.mem.eql(u8, block_type_str, "Ram")) {
@@ -1223,18 +1219,6 @@ fn createBlockTable(state: *c.lua_State, block_type: [*:0]const u8, arg: ?[]cons
 
     _ = c.lua_getfield(state, 1, "click");
     c.lua_setfield(state, -2, "click");
-
-    _ = c.lua_getfield(state, 1, "mouse_left");
-    c.lua_setfield(state, -2, "mouse_left");
-
-    _ = c.lua_getfield(state, 1, "mouse_right");
-    c.lua_setfield(state, -2, "mouse_right");
-
-    _ = c.lua_getfield(state, 1, "mouse_up");
-    c.lua_setfield(state, -2, "mouse_up");
-
-    _ = c.lua_getfield(state, 1, "mouse_down");
-    c.lua_setfield(state, -2, "mouse_down");
 
     if (arg) |a| {
         var buf: [256]u8 = undefined;
@@ -1524,6 +1508,34 @@ fn parseClickAction(state: *c.lua_State, idx: c_int) ?config_mod.ClickAction {
         return .{ .command = cmd.?, .floating = floating, .bypass_rules = bypass_rules };
     }
     return null;
+}
+
+fn parseMouseAction(state: *c.lua_State, idx: c_int) ?config_mod.BlockMouseAction {
+    const lua_type = c.lua_type(state, idx);
+    if (lua_type != c.LUA_TTABLE) return null;
+
+    _ = c.lua_getfield(state, idx, "command");
+    const cmd = dupeLuaString(state, -1);
+    c.lua_settop(state, -2);
+    if (cmd == null) return null;
+
+    _ = c.lua_getfield(state, idx, "button");
+    var button: u32 = 0;
+    if (c.lua_type(state, -1) == c.LUA_TNUMBER) {
+        button = @as(u32, @intCast(c.lua_tointegerx(state, -1, null)));
+    }
+    c.lua_settop(state, -2);
+    if (button == 0) return null;
+
+    _ = c.lua_getfield(state, idx, "floating");
+    const floating = c.lua_toboolean(state, -1) != 0;
+    c.lua_settop(state, -2);
+
+    _ = c.lua_getfield(state, idx, "bypass_rules");
+    const bypass_rules = c.lua_toboolean(state, -1) != 0;
+    c.lua_settop(state, -2);
+
+    return .{ .command = cmd.?, .button = button, .floating = floating, .bypass_rules = bypass_rules };
 }
 
 fn parseColor(state: *c.lua_State, idx: c_int) u32 {

@@ -171,6 +171,13 @@ pub const ClickAction = struct {
     bypass_rules: bool = false,
 };
 
+pub const BlockMouseAction = struct {
+    command: []const u8,
+    button: u32,
+    floating: bool = false,
+    bypass_rules: bool = false,
+};
+
 pub const Block = struct {
     block_type: BlockType,
     format: []const u8,
@@ -184,11 +191,7 @@ pub const Block = struct {
     format_full: ?[]const u8 = null,
     battery_name: ?[]const u8 = null,
     thermal_zone: ?[]const u8 = null,
-    click: ?ClickAction = null,
-    mouse_left: ?ClickAction = null,
-    mouse_right: ?ClickAction = null,
-    mouse_up: ?ClickAction = null,
-    mouse_down: ?ClickAction = null,
+    click: ?[]const BlockMouseAction = null,
 };
 
 pub const ColorScheme = struct {
